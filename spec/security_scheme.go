@@ -1,11 +1,14 @@
 package spec
 
-// securityScheme an API key (either as a header or as a query parameter), OAuth2's common flows (implicit, password, application and access code) as defined in RFC6749, and OpenID Connect Discovery.
+// securityScheme Defines a security scheme that can be used by the operations.
+// Supported schemes are HTTP authentication, an API key (either as a header, a cookie parameter or as a query parameter),
+// mutual TLS (use of a client certificate), OAuth2's common flows (implicit, password, client credentials, authorization code and device authorization) as defined in RFC6749 and RFC8628,
+// and OpenID Connect Discovery.
 type securityScheme struct {
 
 	// Any	REQUIRED.
 	// The type of the security scheme.
-	// Valid values are "apiKey", "http", "oauth2", "openIdConnect".
+	// Valid values are "apiKey", "http", "mutualTLS" (OpenAPI 3.1+), "oauth2", "openIdConnect".
 	Type string `json:"type"`
 
 	// Any	A short description for security scheme.
@@ -37,4 +40,15 @@ type securityScheme struct {
 	// OpenId Connect URL to discover OAuth2 configuration values.
 	// This MUST be in the form of a URL.
 	OpenIDConnectURL string `json:"openIdConnectUrl,omitempty"`
+
+	// oauth2	URL to the OAuth2 authorization server metadata (RFC8414).
+	// TLS is required.
+	// OpenAPI 3.2+.
+	OAuth2MetadataURL string `json:"oauth2MetadataUrl,omitempty"`
+
+	// Any	Declares this security scheme to be deprecated.
+	// Consumers SHOULD refrain from usage of the declared scheme.
+	// Default value is false.
+	// OpenAPI 3.2+.
+	Deprecated bool `json:"deprecated,omitempty"`
 }

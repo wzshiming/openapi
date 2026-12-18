@@ -30,12 +30,12 @@ type Operation struct {
 	Parameters []*Parameter `json:"parameters,omitempty"`
 
 	// The request body applicable for this operation.
-	// The requestBody is only supported in HTTP methods where the HTTP 1.1 specification RFC7231 has explicitly defined semantics for request bodies.
-	// In other cases where the HTTP spec is vague, requestBody SHALL be ignored by consumers.
+	// In OpenAPI 3.0 the requestBody is only supported in HTTP methods where the HTTP 1.1 specification RFC7231 has explicitly defined semantics for request bodies.
+	// Since OpenAPI 3.1 it is permitted for all HTTP methods, but it is discouraged where the HTTP specification does not define request body semantics.
 	RequestBody *RequestBody `json:"requestBody,omitempty"`
 
-	// REQUIRED.
 	// The list of possible responses as they are returned from executing this operation.
+	// REQUIRED in OpenAPI 3.0, optional since OpenAPI 3.1.
 	Responses map[string]*Response `json:"responses,omitempty"`
 
 	// A map of possible out-of band callbacks related to the parent operation.

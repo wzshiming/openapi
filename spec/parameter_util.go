@@ -1,12 +1,25 @@
 package spec
 
 // Parameter Locations
-// There are four possible parameter locations specified by the in field:
+// There are five possible parameter locations specified by the in field:
 const (
-	InPath   = "path"   // Used together with Path Templating, where the parameter value is actually part of the operation's URL. This does not include the host or base path of the API. For example, in /items/{itemId}, the path parameter is itemId.
-	InQuery  = "query"  // Parameters that are appended to the URL. For example, in /items?id=###, the query parameter is id.
-	InHeader = "header" // Custom headers that are expected as part of the request. Note that RFC7230 states header names are case insensitive.
-	InCookie = "cookie" // Used to pass a specific cookie value to the API.
+	InPath        = "path"        // Used together with Path Templating, where the parameter value is actually part of the operation's URL. This does not include the host or base path of the API. For example, in /items/{itemId}, the path parameter is itemId.
+	InQuery       = "query"       // Parameters that are appended to the URL. For example, in /items?id=###, the query parameter is id.
+	InQueryString = "querystring" // The entire URL query string, treated as a single value described with content (OpenAPI 3.2+).
+	InHeader      = "header"      // Custom headers that are expected as part of the request. Note that RFC7230 states header names are case insensitive.
+	InCookie      = "cookie"      // Used to pass a specific cookie value to the API.
+)
+
+// Style values describe how a parameter value is serialized.
+const (
+	StyleMatrix         = "matrix"
+	StyleLabel          = "label"
+	StyleSimple         = "simple"
+	StyleForm           = "form"
+	StyleSpaceDelimited = "spaceDelimited"
+	StylePipeDelimited  = "pipeDelimited"
+	StyleDeepObject     = "deepObject"
+	StyleCookie         = "cookie" // OpenAPI 3.2+.
 )
 
 // QueryParam creates a query parameter
@@ -37,7 +50,20 @@ func PathParam(name string, schema *Schema) *Parameter {
 	return p
 }
 
-// CookieParam creates a path parameter, this is always required
+// QueryStringParam creates a parameter that describes the whole query string with the given media type (OpenAPI 3.2+).
+func QueryStringParam(name string, typ string, schema *Schema) *Parameter {
+	p := &Parameter{}
+	p.In = InQueryString
+	p.Name = name
+	p.Content = map[string]*MediaType{
+		typ: {
+			Schema: schema,
+		},
+	}
+	return p
+}
+
+// CookieParam creates a cookie parameter
 func CookieParam(name string, schema *Schema) *Parameter {
 	p := &Parameter{}
 	p.In = InCookie

@@ -26,7 +26,7 @@ func Marshal(v interface{}, format Format) (d []byte, err error) {
 		if err != nil {
 			return nil, err
 		}
-		return YAML2JSON(d)
+		return JSON2YAML(d)
 	}
 	return nil, errors.New("Bad format")
 }

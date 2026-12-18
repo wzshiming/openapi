@@ -71,3 +71,17 @@ func RefCallback(ref string) *Callback {
 	c.Ref = ref
 	return c
 }
+
+// RefPathItem creates a ref path item (OpenAPI 3.1+)
+func RefPathItem(ref string) *PathItem {
+	return &PathItem{
+		Ref: "#/components/pathItems/" + ref,
+	}
+}
+
+// RefMediaType creates a ref media type (OpenAPI 3.2+)
+func RefMediaType(ref string) *MediaType {
+	return &MediaType{
+		Ref: "#/components/mediaTypes/" + ref,
+	}
+}

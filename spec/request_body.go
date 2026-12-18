@@ -11,6 +11,7 @@ type requestBody struct {
 	// REQUIRED.
 	// The content of the request body.
 	// The key is a media type or media type range and the value describes it.
+	// Since OpenAPI 3.2 the value MAY be a reference to "#/components/mediaTypes/{name}" (see MediaType.Ref).
 	// For requests that match multiple keys, only the most specific key is applicable.
 	// e.g. text/plain overrides text/*
 	Content map[string]*MediaType `json:"content"`

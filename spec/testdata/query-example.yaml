@@ -1,0 +1,126 @@
+openapi: 3.2.0
+$self: https://example.com/openapi.yaml
+info:
+  title: OpenAPI 3.2 Example
+  version: 1.0.0
+servers:
+  - url: https://api.example.com
+    name: production
+    description: Production server
+tags:
+  - name: pets
+    summary: Pets
+    kind: nav
+  - name: cats
+    summary: Cats
+    parent: pets
+    kind: nav
+paths:
+  /pets:
+    query:
+      tags:
+        - pets
+      summary: Search pets with a request body
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        "200":
+          summary: Matching pets
+          content:
+            application/jsonl:
+              itemSchema:
+                $ref: "#/components/schemas/Pet"
+    get:
+      parameters:
+        - name: filter
+          in: querystring
+          content:
+            application/x-www-form-urlencoded:
+              schema:
+                type: object
+                properties:
+                  name:
+                    type: string
+      responses:
+        "200":
+          description: Pets
+          content:
+            application/json:
+              $ref: "#/components/mediaTypes/Pets"
+    additionalOperations:
+      COPY:
+        summary: Copy a pet
+        responses:
+          "201":
+            summary: Copied
+  /upload:
+    post:
+      requestBody:
+        content:
+          multipart/mixed:
+            schema:
+              type: array
+              prefixItems:
+                - type: object
+              items:
+                type: string
+                format: binary
+            prefixEncoding:
+              - contentType: application/json
+            itemEncoding:
+              contentType: application/octet-stream
+              headers:
+                X-Part:
+                  schema:
+                    type: string
+      responses:
+        "204":
+          description: Uploaded
+components:
+  mediaTypes:
+    Pets:
+      schema:
+        type: array
+        items:
+          $ref: "#/components/schemas/Pet"
+  examples:
+    Rex:
+      summary: A dog
+      dataValue:
+        name: Rex
+      serializedValue: '{"name":"Rex"}'
+  schemas:
+    Pet:
+      type: object
+      discriminator:
+        propertyName: kind
+        defaultMapping: "#/components/schemas/Other"
+      xml:
+        nodeType: element
+        name: pet
+      properties:
+        kind:
+          type: string
+        name:
+          type: string
+          xml:
+            nodeType: attribute
+    Other:
+      type: object
+  securitySchemes:
+    device:
+      type: oauth2
+      deprecated: true
+      oauth2MetadataUrl: https://auth.example.com/.well-known/oauth-authorization-server
+      flows:
+        deviceAuthorization:
+          deviceAuthorizationUrl: https://auth.example.com/device
+          tokenUrl: https://auth.example.com/token
+          scopes:
+            read:pets: Read pets
+        clientCredentials:
+          tokenUrl: https://auth.example.com/token
+          scopes: {}

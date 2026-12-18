@@ -1,0 +1,112 @@
+openapi: 3.1.0
+info:
+  title: Webhook Example
+  summary: Incoming webhooks and JSON Schema 2020-12 keywords
+  version: 1.0.0
+  license:
+    name: Apache 2.0
+    identifier: Apache-2.0
+jsonSchemaDialect: https://spec.openapis.org/oas/3.1/dialect/base
+webhooks:
+  newPet:
+    post:
+      requestBody:
+        description: Information about a new pet in the system
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Pet"
+      responses:
+        "200":
+          description: Return a 200 status to indicate that the data was received successfully
+  petUpdated:
+    $ref: "#/components/pathItems/PetUpdated"
+components:
+  pathItems:
+    PetUpdated:
+      put:
+        requestBody:
+          $ref: "#/components/requestBodies/Pet"
+          summary: The updated pet
+          description: Overrides the description of the referenced request body
+        responses:
+          "204":
+            description: Received
+  requestBodies:
+    Pet:
+      description: A pet
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Pet"
+  securitySchemes:
+    mtls:
+      type: mutualTLS
+      description: Client certificate
+  schemas:
+    Pet:
+      $id: https://example.com/schemas/pet
+      $comment: A pet
+      type: object
+      required:
+        - id
+        - name
+      properties:
+        id:
+          type: integer
+          format: int64
+          exclusiveMinimum: 0
+          exclusiveMaximum: 10000
+        name:
+          type: string
+          examples:
+            - Rex
+            - Tom
+        tag:
+          type:
+            - string
+            - "null"
+        kind:
+          const: pet
+        owner:
+          $ref: "#/components/schemas/Owner"
+          description: The owner of the pet
+        nicknames:
+          type: array
+          prefixItems:
+            - type: string
+          items: false
+          contains:
+            const: Rex
+          minContains: 1
+        attributes:
+          type: object
+          patternProperties:
+            "^x-":
+              type: string
+          propertyNames:
+            pattern: "^[a-z-]+$"
+          unevaluatedProperties: false
+        photo:
+          type: string
+          contentEncoding: base64
+          contentMediaType: image/png
+      additionalProperties: true
+      dependentRequired:
+        tag:
+          - name
+      if:
+        properties:
+          kind:
+            const: dog
+      then:
+        required:
+          - tag
+      else: true
+      $defs:
+        Any: true
+    Owner:
+      type: object
+      properties:
+        name:
+          type: string

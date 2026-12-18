@@ -16,4 +16,8 @@ type OAuthFlows struct {
 	// Configuration for the OAuth Authorization Code flow.
 	// Previously called accessCode in OpenAPI 2.0.
 	AuthorizationCode *OAuthFlow `json:"authorizationCode,omitempty"`
+
+	// Configuration for the OAuth Device Authorization flow (RFC8628).
+	// OpenAPI 3.2+.
+	DeviceAuthorization *OAuthFlow `json:"deviceAuthorization,omitempty"`
 }

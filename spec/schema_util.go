@@ -1,9 +1,9 @@
 package spec
 
-// Primitive data types in the OAS are based on the types supported by the JSON Schema Specification Wright Draft 00.
+// Primitive data types in the OAS are based on the types supported by the JSON Schema Specification.
 // Note that integer as a type is also supported and is defined as a JSON number without a fraction or exponent part.
-// null is not supported as a type (see nullable for an alternative solution).
-// Models are defined using the Schema Object, which is an extended subset of JSON Schema Specification Wright Draft 00.
+// In OpenAPI 3.0 null is not supported as a type (see nullable for an alternative solution);
+// since OpenAPI 3.1 it is, e.g. Types: []string{TypeString, TypeNull}.
 const (
 	TypeBoolean = "boolean"
 	TypeNumber  = "number"
@@ -11,9 +11,25 @@ const (
 	TypeString  = "string"
 	TypeObject  = "object"
 	TypeArray   = "array"
+	TypeNull    = "null" // OpenAPI 3.1+.
 )
 
-var timeExample = NewAny("2006-01-02T15:04:05+08:00")
+var (
+	dateExample     = NewAny("2006-01-02")
+	dateTimeExample = NewAny("2006-01-02T15:04:05+08:00")
+)
+
+// TrueSchema creates a boolean schema that accepts any instance (OpenAPI 3.1+, or additionalProperties in 3.0)
+func TrueSchema() *Schema {
+	b := true
+	return &Schema{Boolean: &b}
+}
+
+// FalseSchema creates a boolean schema that accepts no instance (OpenAPI 3.1+, or additionalProperties in 3.0)
+func FalseSchema() *Schema {
+	b := false
+	return &Schema{Boolean: &b}
+}
 
 // BooleanProperty creates a boolean property
 func BooleanProperty() *Schema {
@@ -90,12 +106,12 @@ func PasswordProperty() *Schema {
 
 // DateProperty creates a date property
 func DateProperty() *Schema {
-	return StrFmtProperty("data").WithExample(timeExample)
+	return StrFmtProperty("date").WithExample(dateExample)
 }
 
 // DateTimeProperty creates a date time property
 func DateTimeProperty() *Schema {
-	return StrFmtProperty("data-time").WithExample(timeExample)
+	return StrFmtProperty("date-time").WithExample(dateTimeExample)
 }
 
 // StrFmtProperty creates a property for the named string format
@@ -202,6 +218,13 @@ func (s *Schema) WithType(typ, format string) *Schema {
 	return s
 }
 
+// WithTypes sets a list of types for this schema, e.g. WithTypes(TypeString, TypeNull) (OpenAPI 3.1+)
+func (s *Schema) WithTypes(types ...string) *Schema {
+	s.Type = ""
+	s.Types = types
+	return s
+}
+
 // WithFormat sets the format of this schema for a single value item
 func (s *Schema) WithFormat(format string) *Schema {
 	s.Format = format
@@ -250,17 +273,35 @@ func (s *Schema) WithMultipleOf(number float64) *Schema {
 	return s
 }
 
-// WithMaximum sets a maximum number value
+// WithMaximum sets a maximum number value, exclusive uses the OpenAPI 3.0 boolean form
 func (s *Schema) WithMaximum(max float64, exclusive bool) *Schema {
 	s.Maximum = &max
 	s.ExclusiveMaximum = exclusive
 	return s
 }
 
-// WithMinimum sets a minimum number value
+// WithMinimum sets a minimum number value, exclusive uses the OpenAPI 3.0 boolean form
 func (s *Schema) WithMinimum(min float64, exclusive bool) *Schema {
 	s.Minimum = &min
 	s.ExclusiveMinimum = exclusive
+	return s
+}
+
+// WithExclusiveMaximum sets an exclusive maximum number value (OpenAPI 3.1+)
+func (s *Schema) WithExclusiveMaximum(max float64) *Schema {
+	s.ExclusiveMaximumValue = &max
+	return s
+}
+
+// WithExclusiveMinimum sets an exclusive minimum number value (OpenAPI 3.1+)
+func (s *Schema) WithExclusiveMinimum(min float64) *Schema {
+	s.ExclusiveMinimumValue = &min
+	return s
+}
+
+// WithConst sets the only allowed value (OpenAPI 3.1+)
+func (s *Schema) WithConst(value Any) *Schema {
+	s.Const = value
 	return s
 }
 
@@ -315,6 +356,12 @@ func (s *Schema) AsWritable() *Schema {
 // WithExample sets the example for this schema
 func (s *Schema) WithExample(example Any) *Schema {
 	s.Example = example
+	return s
+}
+
+// WithExamples sets the examples for this schema (OpenAPI 3.1+)
+func (s *Schema) WithExamples(examples ...Any) *Schema {
+	s.Examples = examples
 	return s
 }
 

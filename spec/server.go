@@ -13,6 +13,10 @@ type Server struct {
 	// CommonMark syntax MAY be used for rich text representation.
 	Description string `json:"description,omitempty"`
 
+	// An optional unique string to refer to the host designated by the URL.
+	// OpenAPI 3.2+.
+	Name string `json:"name,omitempty"`
+
 	// A map between a variable name and its value.
 	// The value is used for substitution in the server's URL template.
 	Variables map[string]*ServerVariable `json:"variables,omitempty"`

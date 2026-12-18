@@ -23,6 +23,7 @@ type header struct {
 	// This is valid only for query parameters and allows sending a parameter with an empty value.
 	// Default value is false.
 	// If style is used, and if behavior is n/a (cannot be serialized), the value of allowEmptyValue SHALL be ignored.
+	// Use of this property is NOT RECOMMENDED, as it is likely to be removed in a later revision.
 	AllowEmptyValue bool `json:"allowEmptyValue,omitempty"`
 
 	// The rules for serialization of the parameter are specified in one of two ways.
@@ -30,6 +31,7 @@ type header struct {
 
 	// Describes how the parameter value will be serialized depending on the type of the parameter value.
 	// Default values (based on value of in): for query - form; for path - simple; for header - simple; for cookie - form.
+	// For a Header Object the only allowed value is simple.
 	Style string `json:"style,omitempty"`
 
 	// When this is true, parameter values of type array or object generate separate parameters for each value of the array or key-value pair of the map.
