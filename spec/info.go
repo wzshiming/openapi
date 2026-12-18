@@ -9,6 +9,10 @@ type Info struct {
 	// The title of the application.
 	Title string `json:"title"`
 
+	// A short summary of the API.
+	// OpenAPI 3.1+.
+	Summary string `json:"summary,omitempty"`
+
 	// A short description of the application.
 	// CommonMark syntax MAY be used for rich text representation.
 	Description string `json:"description,omitempty"`

@@ -5,11 +5,17 @@ package spec
 // See examples for expected behavior.
 type XML struct {
 
+	// One of element, attribute, text, cdata, or none.
+	// The default value is none if $ref, $dynamicRef, or type: "array" is present in the Schema Object containing the XML Object, and element otherwise.
+	// If present, attribute and wrapped MUST NOT be present.
+	// OpenAPI 3.2+.
+	NodeType string `json:"nodeType,omitempty"`
+
 	// Replaces the name of the element/attribute used for the described schema property.
 	// When defined within items, it will affect the name of the individual XML elements within the list.
 	// When defined alongside type being array (outside the items), it will affect the wrapping element and only if wrapped is true.
 	// If wrapped is false, it will be ignored.
-	Name string `json:"name"`
+	Name string `json:"name,omitempty"`
 
 	// The URI of the namespace definition.
 	// Value MUST be in the form of an absolute URI.
@@ -20,13 +26,30 @@ type XML struct {
 
 	// Declares whether the property definition translates to an attribute instead of an element.
 	// Default value is false.
+	// Deprecated since OpenAPI 3.2: use NodeType "attribute" instead.
 	Attribute bool `json:"attribute,omitempty"`
 
 	// MAY be used only for an array definition.
 	// Signifies whether the array is wrapped (for example, <books><book/><book/></books>) or unwrapped (<book/><book/>).
 	// Default value is false.
 	// The definition takes effect only when defined alongside type being array (outside the items).
+	// Deprecated since OpenAPI 3.2: use NodeType "element" instead.
 	Wrapped bool `json:"wrapped,omitempty"`
+}
+
+// XML node types (OpenAPI 3.2+).
+const (
+	XMLNodeElement   = "element"
+	XMLNodeAttribute = "attribute"
+	XMLNodeText      = "text"
+	XMLNodeCDATA     = "cdata"
+	XMLNodeNone      = "none"
+)
+
+// WithNodeType sets the xml node type for the object (OpenAPI 3.2+)
+func (x *XML) WithNodeType(nodeType string) *XML {
+	x.NodeType = nodeType
+	return x
 }
 
 // WithName sets the xml name for the object

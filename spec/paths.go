@@ -11,6 +11,11 @@ type Paths map[string]*PathItem
 // not know which operations and parameters are available.
 type PathItem struct {
 
+	// Allows for a referenced definition of this path item.
+	// The value MUST be in the form of a URI, and the referenced structure MUST be in the form of a Path Item Object.
+	// In case a Path Item Object field appears both in the defined object and the referenced object, the behavior is undefined.
+	Ref string `json:"$ref,omitempty"`
+
 	// An optional, string summary, intended to apply to all operations in this path.
 	Summary string `json:"summary,omitempty"`
 
@@ -41,6 +46,16 @@ type PathItem struct {
 
 	// A definition of a TRACE operation on this path.
 	Trace *Operation `json:"trace,omitempty"`
+
+	// A definition of a QUERY operation on this path.
+	// OpenAPI 3.2+.
+	Query *Operation `json:"query,omitempty"`
+
+	// A map of additional operations on this path.
+	// The map key is the HTTP method with the same capitalization that is to be sent in the request.
+	// This map MUST NOT contain any entry for the methods that can be defined by other fixed fields with Operation Object values (e.g. no POST entry, as the post field is used for this method).
+	// OpenAPI 3.2+.
+	AdditionalOperations map[string]*Operation `json:"additionalOperations,omitempty"`
 
 	// An alternative server array to service all operations in this path.
 	Servers []*Server `json:"servers,omitempty"`

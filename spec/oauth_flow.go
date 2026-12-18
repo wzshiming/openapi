@@ -9,7 +9,14 @@ type OAuthFlow struct {
 	// This MUST be in the form of a URL.
 	AuthorizationURL string `json:"authorizationUrl,omitempty"`
 
-	// oauth2 ("password", "clientCredentials", "authorizationCode")
+	// oauth2 ("deviceAuthorization")
+	// REQUIRED.
+	// The device authorization URL to be used for this flow.
+	// This MUST be in the form of a URL.
+	// OpenAPI 3.2+.
+	DeviceAuthorizationURL string `json:"deviceAuthorizationUrl,omitempty"`
+
+	// oauth2 ("password", "clientCredentials", "authorizationCode", "deviceAuthorization")
 	// REQUIRED.
 	// The token URL to be used for this flow.
 	// This MUST be in the form of a URL.
@@ -23,5 +30,6 @@ type OAuthFlow struct {
 	// REQUIRED.
 	// The available scopes for the OAuth2 security scheme.
 	// A map between the scope name and a short description for it.
-	Acopes map[string]string `json:"acopes,omitempty"`
+	// The map MAY be empty.
+	Scopes map[string]string `json:"scopes"`
 }

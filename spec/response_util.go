@@ -68,7 +68,7 @@ func (r *Response) RemoveHeader(name string) *Response {
 // AddContent adds a content to this response
 func (r *Response) AddContent(name string, content *MediaType) *Response {
 	if content == nil {
-		return r.RemoveHeader(name)
+		return r.RemoveContent(name)
 	}
 	if r.Content == nil {
 		r.Content = map[string]*MediaType{}
@@ -86,7 +86,7 @@ func (r *Response) RemoveContent(name string) *Response {
 // AddLink adds a link to this response
 func (r *Response) AddLink(name string, link *Link) *Response {
 	if link == nil {
-		return r.RemoveHeader(name)
+		return r.RemoveLink(name)
 	}
 	if r.Links == nil {
 		r.Links = map[string]*Link{}

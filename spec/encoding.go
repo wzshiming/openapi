@@ -4,10 +4,10 @@ package spec
 type Encoding struct {
 
 	// The Content-Type for encoding a specific property.
-	// Default value depends on the property type: for string with format being binary â€“ application/octet-stream;
-	// for other primitive types â€“ text/plain; for object - application/json; for array â€“ the default is defined based on the inner type.
+	// Default value depends on the property type: for string with format being binary – application/octet-stream;
+	// for other primitive types – text/plain; for object - application/json; for array – the default is defined based on the inner type.
 	// The value can be a specific media type (e.g. application/json), a wildcard media type (e.g. image/*), or a comma-separated list of the two types.
-	ContentType string `json:"contentType"`
+	ContentType string `json:"contentType,omitempty"`
 
 	// A map allowing additional information to be provided as headers, for example Content-Disposition.
 	// Content-Type is described separately and SHALL be ignored in this section.
@@ -31,4 +31,16 @@ type Encoding struct {
 	// The default value is false.
 	// This property SHALL be ignored if the request body media type is not application/x-www-form-urlencoded.
 	AllowReserved bool `json:"allowReserved,omitempty"`
+
+	// Applies nested Encoding Objects in the same manner as the Media Type Object's encoding field.
+	// OpenAPI 3.2+.
+	Encoding map[string]*Encoding `json:"encoding,omitempty"`
+
+	// Applies nested Encoding Objects in the same manner as the Media Type Object's prefixEncoding field.
+	// OpenAPI 3.2+.
+	PrefixEncoding []*Encoding `json:"prefixEncoding,omitempty"`
+
+	// Applies nested Encoding Objects in the same manner as the Media Type Object's itemEncoding field.
+	// OpenAPI 3.2+.
+	ItemEncoding *Encoding `json:"itemEncoding,omitempty"`
 }

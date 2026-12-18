@@ -30,6 +30,14 @@ type Components struct {
 
 	// An object to hold reusable Callback Objects.
 	Callbacks map[string]*Callback `json:"callbacks,omitempty"`
+
+	// An object to hold reusable Path Item Objects.
+	// OpenAPI 3.1+.
+	PathItems map[string]*PathItem `json:"pathItems,omitempty"`
+
+	// An object to hold reusable Media Type Objects.
+	// OpenAPI 3.2+.
+	MediaTypes map[string]*MediaType `json:"mediaTypes,omitempty"`
 }
 
 // NewComponents create a new new components
@@ -44,5 +52,7 @@ func NewComponents() *Components {
 		SecuritySchemes: map[string]*SecurityScheme{},
 		Links:           map[string]*Link{},
 		Callbacks:       map[string]*Callback{},
+		PathItems:       map[string]*PathItem{},
+		MediaTypes:      map[string]*MediaType{},
 	}
 }

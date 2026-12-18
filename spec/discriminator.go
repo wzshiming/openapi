@@ -11,4 +11,9 @@ type Discriminator struct {
 
 	// An object to hold mappings between payload values and schema names or references.
 	Mapping map[string]string `json:"mapping,omitempty"`
+
+	// The schema name or URI reference to a schema that is expected to validate the structure of the model
+	// when the discriminating property is not present in the payload or contains a value for which there is no explicit or implicit mapping.
+	// OpenAPI 3.2+.
+	DefaultMapping string `json:"defaultMapping,omitempty"`
 }

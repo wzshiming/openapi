@@ -2,8 +2,18 @@ package spec
 
 // MediaType Each Media Type Object provides schema and examples for the media type identified by its key.
 type MediaType struct {
-	// The schema defining the type used for the request body.
+
+	// Allows for a referenced definition of this media type, usually "#/components/mediaTypes/{name}".
+	// When set, the other fields SHOULD be empty.
+	// OpenAPI 3.2+.
+	Ref string `json:"$ref,omitempty"`
+
+	// The schema defining the content of the request, response, parameter, or header.
 	Schema *Schema `json:"schema,omitempty"`
+
+	// A schema describing each item within a sequential media type (such as text/event-stream or application/jsonl).
+	// OpenAPI 3.2+.
+	ItemSchema *Schema `json:"itemSchema,omitempty"`
 
 	// Any Example of the media type.
 	// The example object SHOULD be in the correct format as specified by the media type.
@@ -17,6 +27,15 @@ type MediaType struct {
 
 	// A map between a property name and its encoding information.
 	// The key, being the property name, MUST exist in the schema as a property.
-	// The encoding object SHALL only apply to requestBody objects when the media type is multipart or application/x-www-form-urlencoded.
+	// The encoding field SHALL only apply when the media type is multipart or application/x-www-form-urlencoded.
+	// It is mutually exclusive with prefixEncoding and itemEncoding.
 	Encoding map[string]*Encoding `json:"encoding,omitempty"`
+
+	// A positional array of encoding information, applied to the parts of an array-like multipart media type (such as multipart/mixed).
+	// OpenAPI 3.2+.
+	PrefixEncoding []*Encoding `json:"prefixEncoding,omitempty"`
+
+	// A single encoding applied to all items of an array-like multipart media type that are not covered by prefixEncoding.
+	// OpenAPI 3.2+.
+	ItemEncoding *Encoding `json:"itemEncoding,omitempty"`
 }
