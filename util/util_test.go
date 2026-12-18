@@ -2,6 +2,7 @@ package util
 
 import (
 	"bytes"
+	"encoding/json"
 	"testing"
 
 	"github.com/wzshiming/openapi/spec"
@@ -17,6 +18,46 @@ func TestMarshalYAML(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := "openapi: 3.2.0\ninfo:\n  title: T\n  version: \"1\"\n"
+	if string(out) != want {
+		t.Fatalf("got %q, want %q", out, want)
+	}
+}
+
+func TestYAML2JSON(t *testing.T) {
+	cases := []struct {
+		name string
+		yaml string
+		json string
+	}{
+		{"timestamp", "date: 2006-01-02\ntime: 2006-01-02T15:04:05+08:00\n", `{"date":"2006-01-02","time":"2006-01-02T15:04:05+08:00"}`},
+		{"non-string keys", "200: OK\n1.5: x\n", `{"1.5":"x","200":"OK"}`},
+		{"merge key", "a: &a {x: 1}\nb:\n  <<: *a\n  y: 2\n", `{"a":{"x":1},"b":{"x":1,"y":2}}`},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			out, err := YAML2JSON([]byte(c.yaml))
+			if err != nil {
+				t.Fatal(err)
+			}
+			var buf bytes.Buffer
+			err = json.Compact(&buf, out)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if buf.String() != c.json {
+				t.Fatalf("got %s, want %s", buf.String(), c.json)
+			}
+		})
+	}
+}
+
+func TestJSON2YAML(t *testing.T) {
+	in := `{"b":{"list":["x","1"],"text":"line 1\nline 2"},"a":"200"}`
+	want := "b:\n  list:\n  - x\n  - \"1\"\n  text: |-\n    line 1\n    line 2\na: \"200\"\n"
+	out, err := JSON2YAML([]byte(in))
+	if err != nil {
+		t.Fatal(err)
+	}
 	if string(out) != want {
 		t.Fatalf("got %q, want %q", out, want)
 	}
