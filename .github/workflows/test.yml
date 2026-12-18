@@ -11,20 +11,30 @@ permissions:
 
 jobs:
   test:
-    name: Go ${{ matrix.go-version }}
+    name: ${{ matrix.module }} (Go ${{ matrix.go-version }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        go-version:
-          - "1.14" # minimum version in go.mod
-          - stable
+        include:
+          - module: spec
+            go-version: "1.14" # minimum version in spec/go.mod
+          - module: spec
+            go-version: stable
+          - module: util
+            go-version: "1.18" # minimum version in util/go.mod
+          - module: util
+            go-version: stable
+    defaults:
+      run:
+        working-directory: ${{ matrix.module }}
     steps:
       - uses: actions/checkout@v7
 
       - uses: actions/setup-go@v7
         with:
           go-version: ${{ matrix.go-version }}
+          cache-dependency-path: "**/go.sum"
 
       - name: Vet
         run: go vet ./...
